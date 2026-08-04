@@ -1,6 +1,6 @@
 import { IsString, IsOptional, MaxLength } from 'class-validator';
 
-export class CreateCarDto {
+export class UpdateCarDto {
   @IsOptional()
   @IsString()
   @MaxLength(20)

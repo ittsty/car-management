@@ -1,6 +1,15 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CarsService } from './cars.service';
 import { CreateCarDto } from './dto/CreateCarDto';
+import { UpdateCarDto } from './dto/UpdateCarDto';
 
 @Controller('cars')
 export class CarsController {
@@ -17,7 +26,17 @@ export class CarsController {
   }
 
   @Get(':id')
-  getCarDetail(@Param('id') id:string) {
+  getCarDetail(@Param('id') id: string) {
     return this.carService.getCarDetail(id);
+  }
+
+  @Delete(':id')
+  deleteCar(@Param('id') id: string) {
+    return this.carService.deleteCar(id);
+  }
+
+  @Patch(':id')
+  updateCar(@Param('id') id: string, @Body() updateCarDto: UpdateCarDto) {
+    return this.carService.updateCar(id, updateCarDto);
   }
 }
