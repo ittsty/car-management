@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { getCars } from "../services/carServices";
 import CarForm from "../components/CarFrom";
 import type { Car } from "../types/car";
-
+import { deleteCar, getCars } from "../services/carServices";
 export default function Cars() {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,6 +19,22 @@ export default function Cars() {
       setError("ไม่สามารถโหลดข้อมูลรถได้");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    const confirmed = window.confirm("คุณต้องการลบรถคันนี้หรือไม่?");
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteCar(id);
+      await fetchCars();
+    } catch (error) {
+      console.error(error);
+      setError("ไม่สามารถลบข้อมูลรถได้");
     }
   };
 
@@ -68,6 +83,7 @@ export default function Cars() {
               >
                 Edit
               </button>
+              <button onClick={() => handleDelete(car._id)}>Delete</button>
             </div>
           ))}
         </div>
