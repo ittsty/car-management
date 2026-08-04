@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CarsModule } from './cars/cars.module';
 import config from './config/configuration';
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import config from './config/configuration';
         uri: configService.get<string>('MONGO_URI'),
       }),
     }),
+    CarsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
