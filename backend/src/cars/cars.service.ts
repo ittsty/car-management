@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Car } from './schemas/CarSchema';
@@ -6,7 +11,6 @@ import { CreateCarDto } from './dto/CreateCarDto';
 import { UpdateCarDto } from './dto/UpdateCarDto';
 import { Types } from 'mongoose';
 @Injectable()
-
 export class CarsService {
   constructor(
     @InjectModel(Car.name)
@@ -14,6 +18,15 @@ export class CarsService {
   ) {}
 
   async create(createCarDto: CreateCarDto): Promise<Car> {
+    const ISEXISTED = await this.carModel
+      .findOne({ registrationNumber: createCarDto.registrationNumber })
+      .exec();
+    if (ISEXISTED) {
+      throw new ConflictException(
+        `Registration number ${createCarDto.registrationNumber} already exists`,
+      );
+    }
+
     return this.carModel.create(createCarDto);
   }
 
@@ -33,8 +46,21 @@ export class CarsService {
 
   async updateCar(id: string, updateCarDto: UpdateCarDto): Promise<Car> {
     this.validateObjectId(id);
+    if (updateCarDto.registrationNumber) {
+      const ISEXISTED = await this.carModel
+        .findOne({
+          registrationNumber: updateCarDto.registrationNumber,
+          _id: { $ne: id },
+        })
+        .exec();
+      if (ISEXISTED) {
+        throw new ConflictException(
+          `Registration number ${updateCarDto.registrationNumber} already exists`,
+        );
+      }
+    }
     const car = await this.carModel
-      .findByIdAndUpdate(id, updateCarDto, { new: true })
+      .findByIdAndUpdate(id, updateCarDto, { new: true, runValidators: true })
       .exec();
 
     if (!car) {
@@ -56,8 +82,8 @@ export class CarsService {
   }
 
   private validateObjectId(id: string): void {
-  if (!Types.ObjectId.isValid(id)) {
-    throw new BadRequestException(`Invalid car ID: ${id}`);
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException(`Invalid car ID: ${id}`);
+    }
   }
-}
 }

@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 @Schema()
 export class Car {
-  @Prop({ required: true, trim: true, maxlength: 20 })
+  @Prop({ required: true, trim: true, maxlength: 20 ,unique: true, })
   registrationNumber!: string;
 
   @Prop({ required: true, trim: true, maxlength: 20 }) 
