@@ -1,9 +1,7 @@
-import { FormEvent, useEffect, useState } from 'react';
-import {
-  createCar,
-  updateCar,
-} from '../services/carServices';
-import type { Car, CreateCarDto } from '../types/car';
+import { useEffect, useState } from "react";
+import { createCar, updateCar } from "../services/carServices";
+import type { Car, CreateCarDto } from "../types/car";
+import { Button, Form, Input, Space, message } from "antd";
 
 interface CarFormProps {
   car?: Car | null;
@@ -11,138 +9,135 @@ interface CarFormProps {
   onCancel: () => void;
 }
 
-export default function CarForm({
-  car,
-  onSuccess,
-  onCancel,
-}: CarFormProps) {
-  const [form, setForm] = useState<CreateCarDto>({
-    registrationNumber: '',
-    brand: '',
-    model: '',
-    notes: '',
-  });
-
+export default function CarForm({ car, onSuccess, onCancel }: CarFormProps) {
+  const [form] = Form.useForm<CreateCarDto>();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const isEdit = Boolean(car);
 
   useEffect(() => {
     if (car) {
-      setForm({
+      form.setFieldsValue({
         registrationNumber: car.registrationNumber,
         brand: car.brand,
         model: car.model,
-        notes: car.notes ?? '',
+        notes: car.notes ?? "",
       });
     } else {
-      setForm({
-        registrationNumber: '',
-        brand: '',
-        model: '',
-        notes: '',
-      });
+      form.resetFields();
     }
-  }, [car]);
+  }, [car, form]);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
+  const handleSubmit = async (values: CreateCarDto) => {
     try {
       setLoading(true);
-      setError('');
-
       if (isEdit && car) {
-        await updateCar(car._id, form);
+        await updateCar(car._id, values);
+        message.success("แก้ไขข้อมูลรถเรียบร้อยแล้ว");
       } else {
-        await createCar(form);
+        await createCar(values);
+        message.success("เพิ่มรถเรียบร้อยแล้ว");
       }
-
+      form.resetFields();
       onSuccess();
     } catch (error: any) {
       console.error(error);
 
-      setError(
-        error.response?.data?.message ||
-          'ไม่สามารถบันทึกข้อมูลได้',
-      );
+      const errorMessage =
+        error.response?.data?.message || "ไม่สามารถบันทึกข้อมูลได้";
+
+      if (Array.isArray(errorMessage)) {
+        message.error(errorMessage.join(", "));
+      } else {
+        message.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>{isEdit ? 'Edit Car' : 'Add Car'}</h2>
+    <Form form={form} layout="vertical" onFinish={handleSubmit}>
+      <Form.Item
+        label="Registration Number"
+        name="registrationNumber"
+        rules={[
+          {
+            required: true,
+            message: "กรุณากรอกทะเบียนรถ",
+          },
+          {
+            max: 20,
+            message: "ทะเบียนรถต้องไม่เกิน 20 ตัวอักษร",
+          },
+        ]}
+      >
+        <Input placeholder="เช่น กข-1234" />
+      </Form.Item>
 
-      <div>
-        <label>Registration Number</label>
-        <input
-          name="registrationNumber"
-          value={form.registrationNumber}
-          onChange={handleChange}
-          required
-          maxLength={20}
-        />
-      </div>
+      <Form.Item
+        label="Brand"
+        name="brand"
+        rules={[
+          {
+            required: true,
+            message: "กรุณากรอกยี่ห้อรถ",
+          },
+          {
+            max: 20,
+            message: "ยี่ห้อต้องไม่เกิน 20 ตัวอักษร",
+          },
+        ]}
+      >
+        <Input placeholder="เช่น Toyota" />
+      </Form.Item>
 
-      <div>
-        <label>Brand</label>
-        <input
-          name="brand"
-          value={form.brand}
-          onChange={handleChange}
-          required
-          maxLength={20}
-        />
-      </div>
+      <Form.Item
+        label="Model"
+        name="model"
+        rules={[
+          {
+            required: true,
+            message: "กรุณากรอกรุ่นรถ",
+          },
+          {
+            max: 20,
+            message: "รุ่นต้องไม่เกิน 20 ตัวอักษร",
+          },
+        ]}
+      >
+        <Input placeholder="เช่น Yaris" />
+      </Form.Item>
 
-      <div>
-        <label>Model</label>
-        <input
-          name="model"
-          value={form.model}
-          onChange={handleChange}
-          required
-          maxLength={20}
-        />
-      </div>
-
-      <div>
-        <label>Notes</label>
-        <textarea
-          name="notes"
-          value={form.notes}
-          onChange={handleChange}
+      <Form.Item
+        label="Notes"
+        name="notes"
+        rules={[
+          {
+            max: 500,
+            message: "หมายเหตุต้องไม่เกิน 500 ตัวอักษร",
+          },
+        ]}
+      >
+        <Input.TextArea
+          rows={4}
+          placeholder="รายละเอียดเพิ่มเติม"
+          showCount
           maxLength={500}
         />
-      </div>
+      </Form.Item>
 
-      {error && <p>{error}</p>}
+      <Form.Item style={{ marginBottom: 0 }}>
+        <Space style={{ width: "100%", justifyContent: "flex-end" }}>
+          <Button onClick={onCancel} disabled={loading}>
+            Cancel
+          </Button>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Saving...' : 'Save'}
-      </button>
-
-      <button
-        type="button"
-        onClick={onCancel}
-        disabled={loading}
-      >
-        Cancel
-      </button>
-    </form>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            {isEdit ? "Update" : "Save"}
+          </Button>
+        </Space>
+      </Form.Item>
+    </Form>
   );
 }
