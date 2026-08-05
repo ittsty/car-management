@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import CarForm from "../components/CarFrom";
 import type { Car } from "../types/car";
 import { deleteCar, getCars } from "../services/carServices";
-import { Button, Modal, Popconfirm, Space, Table } from "antd";
+import { Button, Modal, Popconfirm, Space, Table, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 export default function Cars() {
   const [cars, setCars] = useState<Car[]>([]);
@@ -67,10 +67,11 @@ export default function Cars() {
   const handleDelete = async (id: string) => {
     try {
       await deleteCar(id);
+      message.success("ลบข้อมูลรถเรียบร้อยแล้ว");
       await fetchCars();
     } catch (error) {
       console.error(error);
-      setError("ไม่สามารถลบข้อมูลรถได้");
+      message.error("ไม่สามารถลบข้อมูลรถได้");
     }
   };
 
@@ -93,17 +94,13 @@ export default function Cars() {
     fetchCars();
   }, []);
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
   if (error) {
     return <div>{error}</div>;
   }
 
   return (
-    <div style={{ padding: 24 }}>
-      <h1>Cars management</h1>
+    <div style={{ maxWidth: 1200, padding: 24, margin: "0 auto" }}>
+      <h1 style={{ color: "#000" }}>Cars management</h1>
       <Button type="primary" onClick={handleAdd} style={{ margin: 8 }}>
         Add Car
       </Button>
@@ -116,6 +113,13 @@ export default function Cars() {
           emptyText: "No cars found",
         }}
         pagination={false}
+        scroll={{ x: 700 }}
+        style={{
+          background: "#fff",
+          borderRadius: 12,
+          overflow: "hidden",
+          boxShadow: "0 4px 16px rgba(0,0,0,.08)",
+        }}
       />
       <Modal
         title={editingCar ? "Edit Car" : "Add Car"}

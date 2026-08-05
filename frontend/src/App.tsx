@@ -1,7 +1,11 @@
 import MainPage from "./pages/CarMainpage";
-
+import AppLayout from './components/AppLayout';
 function App() {
-  return <MainPage />;
+  return (
+    <AppLayout>
+      <MainPage />
+    </AppLayout>
+  );
 }
 
 export default App;
